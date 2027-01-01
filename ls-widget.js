@@ -38,23 +38,8 @@
       'padding-bottom:9px;' +
       'border-bottom:1px solid #2c4a35;' +
     '}' +
-    '.ls-w-brand{' +
-      'display:flex;' +
-      'align-items:center;' +
-      'gap:8px;' +
-      'min-width:0;' +
-    '}' +
-    '.ls-w-logo{' +
-      'width:22px !important;' +
-      'height:22px !important;' +
-      'object-fit:cover;' +
-      'border-radius:6px;' +
-      'flex-shrink:0;' +
-      'border:1px solid rgba(250,204,21,0.45);' +
-      'background:#0b140e;' +
-    '}' +
     '.ls-w-title-brand{' +
-      'font-size:13.5px;' +
+      'font-size:14px;' +
       'font-weight:800;' +
       'color:#facc15;' +
       'white-space:nowrap;' +
@@ -141,6 +126,33 @@
     '.ls-w-card:hover .ls-w-title{' +
       'color:#facc15;' +
       'text-decoration:none !important;' +
+    '}' +
+    '.ls-w-footer{' +
+      'display:flex;' +
+      'justify-content:flex-end;' +
+      'align-items:center;' +
+      'margin-top:12px;' +
+      'padding-top:8px;' +
+      'border-top:1px solid rgba(44,74,53,0.65);' +
+    '}' +
+    '.ls-w-footer a{' +
+      'display:inline-flex;' +
+      'align-items:center;' +
+      'text-decoration:none !important;' +
+      'opacity:0.88;' +
+      'transition:opacity 0.2s ease,transform 0.2s ease;' +
+    '}' +
+    '.ls-w-footer a:hover{' +
+      'opacity:1;' +
+      'transform:translateY(-1px);' +
+      'text-decoration:none !important;' +
+    '}' +
+    '.ls-w-logo{' +
+      'width:auto !important;' +
+      'height:20px !important;' +
+      'max-width:140px !important;' +
+      'object-fit:contain;' +
+      'display:block;' +
     '}';
   document.head.appendChild(style);
 
@@ -179,13 +191,15 @@
 
     el.innerHTML =
       '<div class="ls-w-top">' +
-        '<div class="ls-w-brand">' +
-          '<img class="ls-w-logo" src="' + LOGO_URL + '" alt="Galho Comunitário" loading="lazy"/>' +
-          '<span class="ls-w-title-brand">Galho Comunitário</span>' +
-        '</div>' +
+        '<span class="ls-w-title-brand">Galho Comunitário</span>' +
         '<a href="' + BLOG_URL + '/?' + utm + '" target="_blank" rel="noopener">Ver mais</a>' +
       '</div>' +
-      '<div class="ls-w-list">' + items + '</div>';
+      '<div class="ls-w-list">' + items + '</div>' +
+      '<div class="ls-w-footer">' +
+        '<a href="' + BLOG_URL + '/?' + utm + '" target="_blank" rel="noopener" title="Links da Selva">' +
+          '<img class="ls-w-logo" src="' + LOGO_URL + '" alt="Links da Selva" loading="lazy"/>' +
+        '</a>' +
+      '</div>';
     delete window[cbName];
   };
 
