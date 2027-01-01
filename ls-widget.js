@@ -3,10 +3,13 @@
   if (!el) return;
 
   var BLOG_URL = 'https://www.linksdaselva.online';
+  var LOGO_URL = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgZdAG6QVFX5rw_uR6yuEdXcoDB6yut2i0MQ2K4Mj92EH3pjG6RkHglh685WXADLYcAOPUeKTqIWzoCLnw9HUK_zUk0lJQ7kA60iwLg4PPnRklRYuDE145mx0vhTA5VYXi5k_0mj_h0xVs7Oj943g5YIbg89AZjGe1XwPwkwKFgCCHkgaI/s1600/logo-linksdaselva27.png';
+
   var ref = encodeURIComponent(el.getAttribute('data-ref') || 'parceiro');
   var qtd = Math.min(Math.max(parseInt(el.getAttribute('data-qtd'), 10) || 4, 1), 10);
-  var imgHeight = Math.min(Math.max(parseInt(el.getAttribute('data-img'), 10) || 120, 70), 220);
+  var imgSize = Math.min(Math.max(parseInt(el.getAttribute('data-img'), 10) || 140, 80), 260);
   var layout = (el.getAttribute('data-layout') || 'horizontal').toLowerCase();
+  var isVertical = layout === 'vertical';
 
   var styleId = 'ls-widget-style';
   var oldStyle = document.getElementById(styleId);
@@ -23,38 +26,62 @@
       'padding:14px;' +
       'color:#f3f7f4;' +
       'box-sizing:border-box;' +
+      (isVertical ? 'max-width:300px;width:100%;margin:0 auto;' : 'width:100%;') +
     '}' +
+    '#ls-widget *,#ls-widget *::before,#ls-widget *::after{box-sizing:border-box;}' +
     '.ls-w-top{' +
       'display:flex;' +
       'justify-content:space-between;' +
       'align-items:center;' +
+      'gap:8px;' +
       'margin-bottom:12px;' +
-      'padding-bottom:8px;' +
+      'padding-bottom:9px;' +
       'border-bottom:1px solid #2c4a35;' +
-      'font-size:14px;' +
+    '}' +
+    '.ls-w-brand{' +
+      'display:flex;' +
+      'align-items:center;' +
+      'gap:8px;' +
+      'min-width:0;' +
+    '}' +
+    '.ls-w-logo{' +
+      'width:22px !important;' +
+      'height:22px !important;' +
+      'object-fit:cover;' +
+      'border-radius:6px;' +
+      'flex-shrink:0;' +
+      'border:1px solid rgba(250,204,21,0.45);' +
+      'background:#0b140e;' +
+    '}' +
+    '.ls-w-title-brand{' +
+      'font-size:13.5px;' +
       'font-weight:800;' +
       'color:#facc15;' +
+      'white-space:nowrap;' +
+      'overflow:hidden;' +
+      'text-overflow:ellipsis;' +
     '}' +
     '.ls-w-top a{' +
       'color:#a7beae;' +
-      'text-decoration:none;' +
+      'text-decoration:none !important;' +
       'font-size:11px;' +
       'font-weight:700;' +
       'padding:4px 8px;' +
       'border-radius:6px;' +
       'border:1px solid #2c4a35;' +
+      'flex-shrink:0;' +
       'transition:all 0.2s ease;' +
     '}' +
     '.ls-w-top a:hover{' +
       'color:#111827;' +
       'background:#facc15;' +
       'border-color:#facc15;' +
-      'text-decoration:none;' +
+      'text-decoration:none !important;' +
     '}' +
     '.ls-w-list{' +
       'display:grid;' +
       'gap:12px;' +
-      'grid-template-columns:' + (layout === 'horizontal' ? 'repeat(auto-fill, minmax(170px, 1fr))' : '1fr') + ';' +
+      'grid-template-columns:' + (isVertical ? '1fr' : 'repeat(auto-fill,minmax(175px,1fr))') + ';' +
     '}' +
     '.ls-w-card{' +
       'display:flex;' +
@@ -65,7 +92,7 @@
       'overflow:hidden;' +
       'text-decoration:none !important;' +
       'color:#f3f7f4;' +
-      'transition:transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;' +
+      'transition:transform 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease,background 0.22s ease;' +
     '}' +
     '.ls-w-card:hover{' +
       'transform:translateY(-3px);' +
@@ -76,7 +103,8 @@
     '}' +
     '.ls-w-thumb{' +
       'width:100%;' +
-      'height:' + imgHeight + 'px;' +
+      'aspect-ratio:1 / 1;' +
+      (isVertical ? 'max-height:' + imgSize + 'px;' : '') +
       'overflow:hidden;' +
       'background:#0b140e;' +
       'position:relative;' +
@@ -85,6 +113,7 @@
       'width:100% !important;' +
       'height:100% !important;' +
       'object-fit:cover;' +
+      'object-position:center top;' +
       'display:block;' +
       'transition:transform 0.35s ease;' +
     '}' +
@@ -115,6 +144,13 @@
     '}';
   document.head.appendChild(style);
 
+  function melhorarThumb(url) {
+    if (!url) return '';
+    return url
+      .replace(/\/s72(-c)?\//, '/w640-h640-p/')
+      .replace(/\/w\d+-h\d+(-[a-z]+)?\//i, '/w640-h640-p/');
+  }
+
   var cbName = 'lsFeedCb_' + Math.random().toString(36).slice(2, 8);
   window[cbName] = function (data) {
     var entries = (data && data.feed && data.feed.entry) ? data.feed.entry.slice() : [];
@@ -131,9 +167,9 @@
         }
       }
       href += (href.indexOf('?') === -1 ? '?' : '&') + utm;
-      var thumb = (e.media$thumbnail && e.media$thumbnail.url)
-        ? e.media$thumbnail.url.replace(/\/s72(-c)?\//, '/w400-h260-p/')
-        : '';
+
+      var rawThumb = (e.media$thumbnail && e.media$thumbnail.url) ? e.media$thumbnail.url : '';
+      var thumb = melhorarThumb(rawThumb);
 
       return '<a class="ls-w-card" href="' + href + '" target="_blank" rel="noopener">' +
         (thumb ? '<div class="ls-w-thumb"><img src="' + thumb + '" alt="' + title.replace(/"/g, '&quot;') + '" loading="lazy"/></div>' : '') +
@@ -142,7 +178,13 @@
     }).join('');
 
     el.innerHTML =
-      '<div class="ls-w-top"><span>Links da Selva</span><a href="' + BLOG_URL + '/?' + utm + '" target="_blank" rel="noopener">Ver mais</a></div>' +
+      '<div class="ls-w-top">' +
+        '<div class="ls-w-brand">' +
+          '<img class="ls-w-logo" src="' + LOGO_URL + '" alt="Galho Comunitário" loading="lazy"/>' +
+          '<span class="ls-w-title-brand">Galho Comunitário</span>' +
+        '</div>' +
+        '<a href="' + BLOG_URL + '/?' + utm + '" target="_blank" rel="noopener">Ver mais</a>' +
+      '</div>' +
       '<div class="ls-w-list">' + items + '</div>';
     delete window[cbName];
   };
