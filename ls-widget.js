@@ -7,9 +7,10 @@
 
   var ref = encodeURIComponent(el.getAttribute('data-ref') || 'parceiro');
   var qtd = Math.min(Math.max(parseInt(el.getAttribute('data-qtd'), 10) || 4, 1), 10);
-  var imgSize = Math.min(Math.max(parseInt(el.getAttribute('data-img'), 10) || 140, 80), 260);
+  var imgSize = Math.min(Math.max(parseInt(el.getAttribute('data-img'), 10) || 165, 110), 260);
   var layout = (el.getAttribute('data-layout') || 'horizontal').toLowerCase();
   var isVertical = layout === 'vertical';
+  var verticalThumbHeight = Math.max(imgSize, 160);
 
   var styleId = 'ls-widget-style';
   var oldStyle = document.getElementById(styleId);
@@ -88,8 +89,9 @@
     '}' +
     '.ls-w-thumb{' +
       'width:100%;' +
-      'aspect-ratio:4 / 3;' +
-      (isVertical ? 'max-height:' + imgSize + 'px;' : '') +
+      (isVertical
+        ? 'aspect-ratio:16 / 10;height:' + verticalThumbHeight + 'px;min-height:160px;'
+        : 'aspect-ratio:4 / 3;') +
       'overflow:hidden;' +
       'background:#0b140e;' +
       'position:relative;' +
@@ -98,7 +100,7 @@
       'width:100% !important;' +
       'height:100% !important;' +
       'object-fit:cover;' +
-      'object-position:center top;' +
+      'object-position:center 25%;' +
       'display:block;' +
       'transition:transform 0.35s ease;' +
     '}' +
