@@ -26,7 +26,7 @@
       'padding:14px;' +
       'color:#f3f7f4;' +
       'box-sizing:border-box;' +
-      (isVertical ? 'max-width:300px;width:100%;margin:0 auto;' : 'width:100%;') +
+      (isVertical ? 'max-width:300px;max-height:250px;width:100%;margin:0 auto;' : 'width:100%;') +
     '}' +
     '#ls-widget *,#ls-widget *::before,#ls-widget *::after{box-sizing:border-box;}' +
     '.ls-w-top{' +
