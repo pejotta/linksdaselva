@@ -88,7 +88,7 @@
     '}' +
     '.ls-w-thumb{' +
       'width:100%;' +
-      'aspect-ratio:1 / 1;' +
+      'aspect-ratio:4 / 3;' +
       (isVertical ? 'max-height:' + imgSize + 'px;' : '') +
       'overflow:hidden;' +
       'background:#0b140e;' +
@@ -174,14 +174,32 @@
     }
 
     if (/\/(s\d+(-[a-z]+)?|w\d+-h\d+(-[a-z]+)?)\//i.test(u)) {
-      return u.replace(/\/(s\d+(-[a-z]+)?|w\d+-h\d+(-[a-z]+)?)\//i, '/s640-c/');
+      return u.replace(/\/(s\d+(-[a-z]+)?|w\d+-h\d+(-[a-z]+)?)\//i, '/s800/');
     }
 
     if (/=(s\d+|w\d+-h\d+)(-[a-z]+)?$/i.test(u)) {
-      return u.replace(/=(s\d+|w\d+-h\d+)(-[a-z]+)?$/i, '=s640-c');
+      return u.replace(/=(s\d+|w\d+-h\d+)(-[a-z]+)?$/i, '=s800');
     }
 
     return u;
+  }
+
+  function extrairThumbDoPost(entry) {
+    var html = (entry && entry.content && entry.content.$t) ? entry.content.$t : '';
+    var match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+    var rawThumb = (entry && entry.media$thumbnail && entry.media$thumbnail.url) ? entry.media$thumbnail.url : '';
+
+    if (match && match[1]) {
+      return {
+        best: melhorarThumb(match[1]),
+        fallback: rawThumb || match[1]
+      };
+    }
+
+    return {
+      best: melhorarThumb(rawThumb),
+      fallback: rawThumb
+    };
   }
 
   window.lsImgFallback = function (img) {
@@ -224,12 +242,11 @@
       }
       href += (href.indexOf('?') === -1 ? '?' : '&') + utm;
 
-      var rawThumb = (e.media$thumbnail && e.media$thumbnail.url) ? e.media$thumbnail.url : '';
-      var thumb = melhorarThumb(rawThumb);
+      var imgs = extrairThumbDoPost(e);
 
       return '<a class="ls-w-card" href="' + escapeAttr(href) + '" target="_blank" rel="noopener">' +
-        (thumb
-          ? '<div class="ls-w-thumb"><img src="' + escapeAttr(thumb) + '" data-orig="' + escapeAttr(rawThumb) + '" data-fb-step="0" alt="' + escapeAttr(title) + '" loading="lazy" onerror="window.lsImgFallback(this)"/></div>'
+        (imgs.best
+          ? '<div class="ls-w-thumb"><img src="' + escapeAttr(imgs.best) + '" data-orig="' + escapeAttr(imgs.fallback) + '" data-fb-step="0" alt="' + escapeAttr(title) + '" loading="lazy" onerror="window.lsImgFallback(this)"/></div>'
           : '') +
         '<div class="ls-w-body"><span class="ls-w-title">' + escapeAttr(title) + '</span></div>' +
       '</a>';
